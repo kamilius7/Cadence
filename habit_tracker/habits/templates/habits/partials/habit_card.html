@@ -1,3 +1,4 @@
+{% load static %}
 {# One habit card — rendered on the page and returned by the add/update API. #}
 <article class="habit-card cat-{{ hv.category }}{% if hv.done_today %} is-done{% endif %}"
          data-habit-card data-id="{{ hv.id }}" data-category="{{ hv.category }}"
@@ -12,15 +13,15 @@
     </div>
     <div class="habit-side">
       <span class="streak-badge" data-streak title="Current streak">
-        <svg viewBox="0 0 16 16" class="flame" aria-hidden="true"><path d="M8 1.5c.4 2.2-.6 3.3-1.6 4.4C5.3 7 4 8.2 4 10a4 4 0 0 0 8 0c0-1.4-.6-2.6-1.3-3.6-.3 1-.9 1.7-1.6 2.1.5-2.1.2-4.4-1.1-7Z"/></svg>
+        <svg class="ic ic-sm flame"><use href="{% static 'habits/icons.svg' %}#i-flame"></use></svg>
         <b data-streak-num>{{ hv.streak }}</b>
       </span>
       <div class="habit-tools">
         <button type="button" class="icon-btn" data-edit aria-label="Edit {{ hv.name }}">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10.5 2.5 3 3L5 14H2v-3l8.5-8.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <svg class="ic ic-sm"><use href="{% static 'habits/icons.svg' %}#i-pencil"></use></svg>
         </button>
         <button type="button" class="icon-btn" data-archive aria-label="Archive {{ hv.name }}">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M4 4.5v8a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 12 12.5v-8M6.5 7.5v4M9.5 7.5v4M6.5 2.5h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg class="ic ic-sm"><use href="{% static 'habits/icons.svg' %}#i-archive"></use></svg>
         </button>
       </div>
     </div>
@@ -40,7 +41,7 @@
             data-check {% if not hv.due_today %}disabled{% endif %}
             aria-pressed="{% if hv.done_today %}true{% else %}false{% endif %}"
             aria-label="{% if hv.done_today %}Undo{% else %}Mark{% endif %} {{ hv.name }} for today">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-check"></use></svg>
     </button>
   </div>
 </article>

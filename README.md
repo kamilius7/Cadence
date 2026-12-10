@@ -36,6 +36,16 @@ the neumorphism.io / color-mix shadow-recipe literature):
 - tokens live in one place (`dashboard.css` §1) — `--neo-raised`, `--neo-inset`,
   `--neo-raised-sm` … and everything derives from the surface colour
 
+**3. Icons & motion — pulled from the ecosystem**
+- **[Lucide](https://lucide.dev)** — the shadcn/ui icon set (ISC). Individual icons
+  are compiled into a single `icons.svg` sprite and used via `<use>`; the flask is
+  a tiny Node script against `lucide-static`
+- **[GSAP](https://gsap.com) + ScrollTrigger** (vendored, no CDN): intro choreography,
+  rings that draw themselves in, count-up numerals, scroll-reveals per section,
+  heatmap cell pops, and elastic micro-pops on every check-in — all gated behind
+  the “Gentle motion” setting and `prefers-reduced-motion`
+- Fonts are self-hosted (`@fontsource` woff2) — zero external requests
+
 ## Design decisions
 
 | Axis | Choice |
@@ -48,6 +58,8 @@ the neumorphism.io / color-mix shadow-recipe literature):
 
 ## Features
 
+- ✅ Sticky nav bar with section links (Today / Habits / Momentum / New ritual) —
+  scrollspy highlighting on desktop, burger + sheet menu on mobile
 - ✅ Add / edit / archive habits (emoji, category, schedule, note)
 - ✅ Check in per-day — click any past day to backfill, second tap undoes
 - ✅ Live streaks (current + best), schedule-aware
@@ -56,6 +68,7 @@ the neumorphism.io / color-mix shadow-recipe literature):
 - ✅ “Up next” and “Streak at risk” smart widgets with countdown to midnight
 - ✅ Filters (category × time-of-day), keyboard shortcuts (`g a`, `t`)
 - ✅ Light / dark / auto theme (neumorphic both ways), soft sound, motion toggle
+- ✅ Lucide icon set + GSAP motion layer (intros, scroll reveals, elastic pops)
 - ✅ JSON export + one-click demo reseed, admin at `/admin/`
 - ✅ Fully server-rendered — works without JavaScript, enhanced with it
 

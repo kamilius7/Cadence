@@ -123,6 +123,19 @@
     })
   );
 
+  /* ------------------------------------------------------- icons / pops */
+  const SPRITE = document.documentElement.dataset.iconSprite || "";
+  const archiveIconHTML = `<svg class="ic ic-sm"><use href="${SPRITE}#i-archive"></use></svg>`;
+
+  function pop(el, from = 1.14) {
+    if (!el || !prefs.motion || !window.gsap) return;
+    window.gsap.fromTo(
+      el,
+      { scale: from },
+      { scale: 1, duration: 0.55, ease: "elastic.out(1, 0.45)" }
+    );
+  }
+
   /* ---------------------------------------------------------------- time */
   function refreshTimeLeft() {
     const now = new Date();
@@ -240,6 +253,8 @@
       card2.classList.toggle("is-done", data.done_today);
       card2.classList.add("pulse");
       setTimeout(() => card2.classList.remove("pulse"), 650);
+      pop(checkBtn, data.done ? 1.18 : 1.06);
+      pop(card2.querySelector(".streak-badge"), 1.1);
 
       toast(
         data.done
@@ -320,8 +335,7 @@
 
   function disarm(btn) {
     btn.classList.remove("armed");
-    btn.innerHTML =
-      '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M4 4.5v8a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 12 12.5v-8M6.5 7.5v4M9.5 7.5v4M6.5 2.5h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    btn.innerHTML = archiveIconHTML;
   }
 
   /* -------------------------------------------------------------- filters */
@@ -452,6 +466,7 @@
         toast(`“${newCard.dataset.name}” added — welcome.`);
         newCard.scrollIntoView({ behavior: prefs.motion ? "smooth" : "auto", block: "nearest" });
         newCard.classList.add("pulse");
+        pop(newCard, 0.94);
         setTimeout(() => newCard.classList.remove("pulse"), 650);
       }
       if (payload.progress) applyProgress(payload.progress);
@@ -488,10 +503,154 @@
       .catch(() => toast("Could not reset — try again."));
   });
 
+  /* ------------------------------------------------------- nav & section */
+  const menuBtn = $("#nav-menu-btn");
+  const sheet = $("#nav-sheet");
+
+  function setMenu(open) {
+    document.body.classList.toggle("nav-open", open);
+    menuBtn?.setAttribute("aria-expanded", String(open));
+    if (!sheet) return;
+    if (open) {
+      sheet.hidden = false;
+      requestAnimationFrame(() => sheet.classList.add("open"));
+    } else {
+      sheet.classList.remove("open");
+      setTimeout(() => {
+        if (!document.body.classList.contains("nav-open")) sheet.hidden = true;
+      }, 260);
+    }
+  }
+
+  menuBtn?.addEventListener("click", () =>
+    setMenu(!document.body.classList.contains("nav-open"))
+  );
+  sheet?.addEventListener("click", (e) => {
+    if (e.target.closest("a")) setMenu(false);
+  });
+  document.addEventListener("click", (e) => {
+    if (
+      document.body.classList.contains("nav-open") &&
+      !e.target.closest("#nav-sheet") &&
+      !e.target.closest("#nav-menu-btn")
+    ) {
+      setMenu(false);
+    }
+  });
+
+  // scrollspy — highlight the section in view
+  const spyTargets = ["today", "habits", "momentum", "add"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+  if ("IntersectionObserver" in window && spyTargets.length) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          $$("[data-nav]").forEach((link) =>
+            link.classList.toggle("active", link.dataset.nav === entry.target.id)
+          );
+        });
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: 0 }
+    );
+    spyTargets.forEach((s) => spy.observe(s));
+  }
+
+  /* ------------------------------------------------- motion (GSAP layer) */
+  function countUp(el) {
+    const text = el.textContent;
+    const match = text.match(/(\d[\d,]*)/);
+    if (!match) return;
+    const target = parseInt(match[1].replace(/,/g, ""), 10);
+    const prefix = text.slice(0, match.index);
+    const suffix = text.slice(match.index + match[1].length);
+    const obj = { v: 0 };
+    window.gsap.to(obj, {
+      v: target,
+      duration: 1.1,
+      ease: "power2.out",
+      delay: 0.35,
+      onUpdate: () => {
+        el.textContent =
+          prefix + Math.round(obj.v).toLocaleString("en-US") + suffix;
+      },
+    });
+  }
+
+  function initMotion() {
+    const gsap = window.gsap;
+    if (!gsap || !prefs.motion || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
+    const ease = "power3.out";
+
+    // intro choreography
+    gsap.from("#site-nav", { y: -18, opacity: 0, duration: 0.7, ease });
+    gsap.from("#today .hero > *", {
+      y: 22, opacity: 0, duration: 0.75, stagger: 0.08, ease, delay: 0.15,
+    });
+    gsap.from("#today .card:not(.hero)", {
+      y: 30, opacity: 0, duration: 0.8, stagger: 0.1, ease, delay: 0.3,
+    });
+
+    // rings draw themselves in
+    gsap.utils.toArray(".ring-value").forEach((circle) => {
+      const to = circle.style.strokeDasharray || "0 100";
+      gsap.fromTo(
+        circle,
+        { attr: { "stroke-dasharray": "0 100" } },
+        { attr: { "stroke-dasharray": to }, duration: 1.25, ease: "power2.inOut", delay: 0.45 }
+      );
+    });
+
+    // numbers count up
+    $$("[data-count]").forEach(countUp);
+
+    // scroll reveals
+    if (window.ScrollTrigger) {
+      gsap.utils.toArray("#habits .section-head, #momentum .section-head, .composer").forEach((el) => {
+        gsap.from(el, {
+          y: 36, opacity: 0, duration: 0.85, ease,
+          scrollTrigger: { trigger: el, start: "top 88%" },
+        });
+      });
+      // fromTo (not from): .habit-card has a CSS opacity transition that would
+      // corrupt from()'s lazy end-value capture while the tween sits paused.
+      gsap.fromTo(
+        "#habit-grid .habit-card",
+        { y: 28, opacity: 0 },
+        {
+          y: 0, opacity: 1, duration: 0.65, stagger: 0.07, ease,
+          scrollTrigger: { trigger: "#habit-grid", start: "top 84%" },
+        }
+      );
+      gsap.from(".cal-cell", {
+        scale: 0.4, opacity: 0, duration: 0.5, ease: "back.out(1.7)",
+        stagger: { each: 0.012, from: "start" },
+        scrollTrigger: { trigger: ".cal-grid", start: "top 86%" },
+      });
+      gsap.from(".breakdown .cat-list li, .breakdown .stat-slabs .slab", {
+        y: 18, opacity: 0, duration: 0.55, stagger: 0.06, ease,
+        scrollTrigger: { trigger: ".breakdown", start: "top 85%" },
+      });
+      gsap.from(".streak-cal .cal-head, .streak-cal .cal-weekdays", {
+        y: 16, opacity: 0, duration: 0.6, stagger: 0.08, ease,
+        scrollTrigger: { trigger: ".streak-cal", start: "top 85%" },
+      });
+    }
+  }
+
+  if (document.readyState === "complete") initMotion();
+  else window.addEventListener("load", initMotion);
+
   /* ------------------------------------------------------------ shortcuts */
   let chord = false;
   document.addEventListener("keydown", (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+    if (e.key === "Escape" && document.body.classList.contains("nav-open")) {
+      setMenu(false);
+      return;
+    }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "g") {
       chord = true;

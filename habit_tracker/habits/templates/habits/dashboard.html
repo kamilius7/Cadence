@@ -1,6 +1,6 @@
 {% load static %}
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-icon-sprite="{% static 'habits/icons.svg' %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,38 +22,73 @@
 <a class="skip-link" href="#habits">Skip to habits</a>
 <div class="app">
 
-  {# ───────────────────────── topbar ───────────────────────── #}
-  <header class="topbar">
-    <a class="brand" href="{% url 'habits:dashboard' %}" aria-label="Cadence home">
+  {# ───────────────────────── nav ───────────────────────── #}
+  <header class="topbar" id="site-nav">
+    <a class="brand" href="#today" aria-label="Cadence home">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M12 3c.6 3.3-.9 5-2.4 6.6C8 11.4 6 13.2 6 16a6 6 0 0 0 12 0c0-2.1-.9-4-2-5.5-.4 1.5-1.3 2.6-2.4 3.2.8-3.2.3-6.7-1.6-10.7Z"/></svg>
+        <svg class="ic ic-flame-fill"><use href="{% static 'habits/icons.svg' %}#i-flame"></use></svg>
       </span>
       <span class="brand-word">cadence</span>
     </a>
-    <div class="date-block">
-      <span class="eyebrow">{{ today|date:"l, j F" }}</span>
-      <span class="date-note">A gentle rhythm for today</span>
-    </div>
-    <nav class="top-actions" aria-label="Dashboard tools">
+
+    <nav class="nav-links" aria-label="Sections">
+      <a class="nav-link active" href="#today" data-nav="today">
+        <svg class="ic ic-sm"><use href="{% static 'habits/icons.svg' %}#i-chart-column"></use></svg>Today</a>
+      <a class="nav-link" href="#habits" data-nav="habits">
+        <svg class="ic ic-sm"><use href="{% static 'habits/icons.svg' %}#i-layout-grid"></use></svg>Habits</a>
+      <a class="nav-link" href="#momentum" data-nav="momentum">
+        <svg class="ic ic-sm"><use href="{% static 'habits/icons.svg' %}#i-trending-up"></use></svg>Momentum</a>
+      <a class="nav-link nav-link-cta" href="#add" data-nav="add">
+        <svg class="ic ic-sm"><use href="{% static 'habits/icons.svg' %}#i-plus"></use></svg>New ritual</a>
+    </nav>
+
+    <div class="nav-actions">
       <button class="icon-btn neo" type="button" data-open-panel="stats-panel" aria-label="View statistics" title="Statistics">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-chart-column-big"></use></svg>
       </button>
       <button class="icon-btn neo" type="button" data-open-panel="data-panel" aria-label="Data and backup" title="Data & backup">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-database"></use></svg>
       </button>
       <button class="icon-btn neo" type="button" id="theme-quick" aria-label="Toggle dark mode" title="Toggle theme">
-        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <svg class="ic i-sun"><use href="{% static 'habits/icons.svg' %}#i-sun"></use></svg>
+        <svg class="ic i-moon"><use href="{% static 'habits/icons.svg' %}#i-moon"></use></svg>
       </button>
       <button class="icon-btn neo" type="button" data-open-panel="settings-panel" aria-label="Open settings" title="Settings">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="16" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-sliders-horizontal"></use></svg>
       </button>
-    </nav>
+      <button class="icon-btn neo nav-menu-btn" type="button" id="nav-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-sheet">
+        <svg class="ic i-menu"><use href="{% static 'habits/icons.svg' %}#i-menu"></use></svg>
+        <svg class="ic i-close"><use href="{% static 'habits/icons.svg' %}#i-x"></use></svg>
+      </button>
+    </div>
   </header>
 
+  {# mobile / overflow menu sheet #}
+  <div class="nav-sheet" id="nav-sheet" hidden>
+    <nav aria-label="Sections">
+      <a class="sheet-link" href="#today" data-nav="today">
+        <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-chart-column"></use></svg>Today</a>
+      <a class="sheet-link" href="#habits" data-nav="habits">
+        <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-layout-grid"></use></svg>Habits</a>
+      <a class="sheet-link" href="#momentum" data-nav="momentum">
+        <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-trending-up"></use></svg>Momentum</a>
+      <a class="sheet-link" href="#add" data-nav="add">
+        <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-plus"></use></svg>New ritual</a>
+    </nav>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" data-open-panel="stats-panel">
+        <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-chart-column-big"></use></svg>Statistics</button>
+      <button class="btn btn-ghost" type="button" data-open-panel="data-panel">
+        <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-database"></use></svg>Data &amp; backup</button>
+      <button class="btn btn-ghost" type="button" data-open-panel="settings-panel">
+        <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-sliders-horizontal"></use></svg>Settings</button>
+    </div>
+  </div>
+
   <main id="main">
-    {# ───────────────────────── bento · primary ───────────────────────── #}
-    <section class="bento bento-primary{% if not next_up %} no-next{% endif %}{% if not at_risk %} no-risk{% endif %}" aria-label="Today at a glance">
+    {# ───────────────────────── #today ───────────────────────── #}
+    <section class="bento bento-primary{% if not next_up %} no-next{% endif %}{% if not at_risk %} no-risk{% endif %}"
+             id="today" aria-label="Today at a glance">
 
       <article class="card hero">
         <p class="eyebrow accent">Your daily cadence</p>
@@ -66,23 +101,26 @@
               <circle class="ring-value" cx="60" cy="60" r="52" pathLength="100"
                       style="stroke-dasharray: {{ today_progress.percent }} 100"/>
             </svg>
-            <div class="ring-label"><b data-ring-pct>{{ today_progress.percent }}%</b></div>
+            <div class="ring-label"><b data-ring-pct data-count>{{ today_progress.percent }}%</b></div>
           </div>
           <div class="hero-progress">
             <strong><span data-done-count>{{ today_progress.done }}</span> of {{ today_progress.due }}</strong>
             <span>habits done today</span>
           </div>
           <ul class="hero-chips" aria-label="Highlights">
-            <li class="chip-stat"><b>🔥 {{ stats.best_streak }}</b><span>best streak</span></li>
-            <li class="chip-stat"><b>{{ stats.rate30 }}%</b><span>30-day rhythm</span></li>
-            <li class="chip-stat"><b>{{ stats.total_checkins }}</b><span>check-ins</span></li>
+            <li class="chip-stat"><b data-count>🔥 {{ stats.best_streak }}</b><span>best streak</span></li>
+            <li class="chip-stat"><b data-count>{{ stats.rate30 }}%</b><span>30-day rhythm</span></li>
+            <li class="chip-stat"><b data-count>{{ stats.total_checkins }}</b><span>check-ins</span></li>
           </ul>
         </div>
       </article>
 
       {% if next_up %}
       <article class="card card-dark next-up" data-next-up>
-        <p class="eyebrow on-dark">Up next</p>
+        <p class="eyebrow on-dark">
+          <svg class="ic ic-sm flame"><use href="{% static 'habits/icons.svg' %}#i-bell"></use></svg>
+          Up next
+        </p>
         <p class="next-when">
           {% if next_up.habit.reminder %}{{ next_up.habit.reminder|time:"H:i" }}{% else %}{{ next_up.time_label }}{% endif %}
           <span class="pill-soft" data-today-left>today</span>
@@ -90,7 +128,7 @@
         <h2 class="next-name">{{ next_up.emoji }} {{ next_up.name }}</h2>
         <p class="next-meta">{{ next_up.habit.description|default:next_up.meta }}</p>
         <button type="button" class="btn btn-accent" data-goto-habit="{{ next_up.id }}">
-          Mark done <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Mark done <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-check"></use></svg>
         </button>
       </article>
       {% endif %}
@@ -122,7 +160,10 @@
       </article>
 
       <article class="card card-dark recap">
-        <p class="eyebrow on-dark">Weekly recap</p>
+        <p class="eyebrow on-dark">
+          <svg class="ic ic-sm flame"><use href="{% static 'habits/icons.svg' %}#i-target"></use></svg>
+          Weekly recap
+        </p>
         <p class="recap-range">{{ week_range_label }}</p>
         <p class="recap-big">{{ week_done.2 }}<span>%</span></p>
         <p class="recap-delta {% if week_delta >= 0 %}up{% else %}down{% endif %}">
@@ -130,14 +171,14 @@
           {{ week_delta_abs }}% vs last week
         </p>
         <button type="button" class="round-go" data-open-panel="stats-panel" aria-label="Open statistics">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-chevron-right"></use></svg>
         </button>
       </article>
 
       {% if at_risk %}
       <article class="card card-dark at-risk" data-at-risk data-risk-habit="{{ at_risk.id }}">
         <p class="eyebrow on-dark">
-          <svg viewBox="0 0 16 16" class="flame" aria-hidden="true"><path d="M8 1.5c.4 2.2-.6 3.3-1.6 4.4C5.3 7 4 8.2 4 10a4 4 0 0 0 8 0c0-1.4-.6-2.6-1.3-3.6-.3 1-.9 1.7-1.6 2.1.5-2.1.2-4.4-1.1-7Z"/></svg>
+          <svg class="ic ic-sm flame"><use href="{% static 'habits/icons.svg' %}#i-flame"></use></svg>
           Streak at risk
         </p>
         <h2 class="risk-name">{{ at_risk.emoji }} {{ at_risk.name }}</h2>
@@ -148,7 +189,7 @@
       {% endif %}
     </section>
 
-    {# ───────────────────────── habits ───────────────────────── #}
+    {# ───────────────────────── #habits ───────────────────────── #}
     <section class="habits-section" id="habits">
       <header class="section-head">
         <div>
@@ -187,139 +228,154 @@
       <p class="filter-empty" hidden data-filter-empty>Nothing matches these filters — try “All”.</p>
     </section>
 
-    {# ───────────────────────── bento · secondary ───────────────────────── #}
-    <section class="bento bento-secondary" aria-label="Momentum">
-      <article class="card card-dark streak-cal">
-        <header class="cal-head">
-          <div>
-            <p class="eyebrow on-dark">Habit streak</p>
-            <h2 class="card-title on-dark">{{ month.month_label }}</h2>
-          </div>
-          <div class="cal-legend" aria-hidden="true">
-            <span><i class="sw sw-done"></i>done</span>
-            <span><i class="sw sw-partial"></i>some</span>
-            <span><i class="sw sw-missed"></i>missed</span>
-          </div>
-        </header>
-        <div class="cal-weekdays" aria-hidden="true">
-          <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+    {# ───────────────────────── #momentum ───────────────────────── #}
+    <section class="momentum-section" id="momentum" aria-label="Momentum">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow accent">Momentum</p>
+          <h2 class="section-title">The month in <em>motion.</em></h2>
         </div>
-        <div class="cal-grid" role="grid" aria-label="{{ month.month_label }} completion">
-          {% for cell in month.cells %}
-          <span class="cal-cell state-{{ cell.state }}{% if not cell.in_month %} is-outside{% endif %}"
-                role="gridcell" aria-label="{{ cell.date }}" title="{{ cell.date }}">{{ cell.num }}</span>
-          {% endfor %}
-        </div>
-      </article>
+        <p class="section-note">Every circle is a day — red means the rhythm held.</p>
+      </header>
 
-      <article class="card breakdown">
-        <p class="eyebrow accent">Needs a nudge</p>
-        <h2 class="card-title">Where the rhythm stands</h2>
-        <ul class="cat-list">
-          {% for row in categories %}
-          <li>
-            <div class="cat-row">
-              <span class="cat-name">{{ row.label }}</span>
-              <span class="cat-count">{{ row.done }}/{{ row.due }}</span>
+      <div class="bento bento-secondary">
+        <article class="card card-dark streak-cal">
+          <header class="cal-head">
+            <div>
+              <p class="eyebrow on-dark">Habit streak</p>
+              <h2 class="card-title on-dark">{{ month.month_label }}</h2>
             </div>
-            <div class="cat-bar"><i class="cat-{{ row.key }}" style="width: {% if row.due %}{{ row.percent }}{% else %}0{% endif %}%"></i></div>
-          </li>
-          {% endfor %}
-        </ul>
-        <div class="stat-slabs">
-          <div class="slab">
-            <span>Best streak</span>
-            <strong>🔥 {{ stats.best_streak }}</strong>
-            <small>{{ stats.best_streak_name|default:"Keep going" }}</small>
+            <div class="cal-legend" aria-hidden="true">
+              <span><i class="sw sw-done"></i>done</span>
+              <span><i class="sw sw-partial"></i>some</span>
+              <span><i class="sw sw-missed"></i>missed</span>
+            </div>
+          </header>
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
           </div>
-          <div class="slab">
-            <span>30-day rhythm</span>
-            <strong>{{ stats.rate30 }}%</strong>
-            <small>of scheduled days</small>
+          <div class="cal-grid" role="grid" aria-label="{{ month.month_label }} completion">
+            {% for cell in month.cells %}
+            <span class="cal-cell state-{{ cell.state }}{% if not cell.in_month %} is-outside{% endif %}"
+                  role="gridcell" aria-label="{{ cell.date }}" title="{{ cell.date }}">{{ cell.num }}</span>
+            {% endfor %}
           </div>
-          <div class="slab">
-            <span>Check-ins</span>
-            <strong>{{ stats.total_checkins }}</strong>
-            <small>all time</small>
+        </article>
+
+        <article class="card breakdown">
+          <p class="eyebrow accent">Needs a nudge</p>
+          <h2 class="card-title">Where the rhythm stands</h2>
+          <ul class="cat-list">
+            {% for row in categories %}
+            <li>
+              <div class="cat-row">
+                <span class="cat-name">{{ row.label }}</span>
+                <span class="cat-count">{{ row.done }}/{{ row.due }}</span>
+              </div>
+              <div class="cat-bar"><i class="cat-{{ row.key }}" style="width: {% if row.due %}{{ row.percent }}{% else %}0{% endif %}%"></i></div>
+            </li>
+            {% endfor %}
+          </ul>
+          <div class="stat-slabs">
+            <div class="slab">
+              <span>Best streak</span>
+              <strong>🔥 {{ stats.best_streak }}</strong>
+              <small>{{ stats.best_streak_name|default:"Keep going" }}</small>
+            </div>
+            <div class="slab">
+              <span>30-day rhythm</span>
+              <strong>{{ stats.rate30 }}%</strong>
+              <small>of scheduled days</small>
+            </div>
+            <div class="slab">
+              <span>Check-ins</span>
+              <strong>{{ stats.total_checkins }}</strong>
+              <small>all time</small>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
+      </div>
     </section>
 
-    {# ───────────────────────── composer ───────────────────────── #}
-    <section class="composer" id="composer" aria-label="Add or edit a habit">
-      <div class="composer-intro">
-        <p class="eyebrow accent" data-composer-eyebrow>A new ritual?</p>
-        <h2 class="section-title" data-composer-title>Keep the list honest.</h2>
-        <p class="muted">Name one small thing you want to keep in rhythm.</p>
+    {# ───────────────────────── #add ───────────────────────── #}
+    <section class="add-section" id="add" aria-label="Add or edit a habit">
+      <div class="composer" id="composer">
+        <div class="composer-intro">
+          <p class="eyebrow accent" data-composer-eyebrow>
+            <svg class="ic ic-sm flame"><use href="{% static 'habits/icons.svg' %}#i-sparkles"></use></svg>
+            A new ritual?
+          </p>
+          <h2 class="section-title" data-composer-title>Keep the list honest.</h2>
+          <p class="muted">Name one small thing you want to keep in rhythm.</p>
+        </div>
+
+        <form class="composer-form" id="habit-form" method="post" action="{% url 'habits:habit_add' %}">
+          {% csrf_token %}
+          <input type="hidden" name="habit_id" value="" data-form-id>
+
+          <div class="field">
+            <label for="habit-name">Name</label>
+            <input class="neo-input" id="habit-name" name="name" type="text" maxlength="100"
+                   placeholder="Name a small habit…" required autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="habit-desc">Note <small>(optional)</small></label>
+            <input class="neo-input" id="habit-desc" name="description" type="text" maxlength="240"
+                   placeholder="What does “done” look like?" autocomplete="off">
+          </div>
+
+          <fieldset class="chips-field">
+            <legend>Icon</legend>
+            <div class="chip-row">
+              {% for e in emoji_choices %}
+              <label class="chip chip-emoji"><input type="radio" name="emoji" value="{{ e }}" {% if e == "✨" %}checked{% endif %}><span>{{ e }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <fieldset class="chips-field">
+            <legend>Category</legend>
+            <div class="chip-row">
+              {% for key, label in category_choices %}
+              <label class="chip cat-{{ key }}"><input type="radio" name="category" value="{{ key }}" {% if key == "personal" %}checked{% endif %}><span>{{ label }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <fieldset class="chips-field">
+            <legend>Time of day</legend>
+            <div class="chip-row">
+              {% for key, label in time_choices %}
+              <label class="chip"><input type="radio" name="time_of_day" value="{{ key }}" {% if key == "anytime" %}checked{% endif %}><span>{{ label }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <fieldset class="chips-field">
+            <legend>Repeat</legend>
+            <div class="chip-row">
+              {% for key, label in freq_choices %}
+              <label class="chip"><input type="radio" name="frequency" value="{{ key }}" data-freq {% if key == "daily" %}checked{% endif %}><span>{{ label }}</span></label>
+              {% endfor %}
+            </div>
+            <div class="chip-row weekday-row" data-weekday-row hidden>
+              {% for i, letter in weekday_choices %}
+              <label class="chip chip-day"><input type="checkbox" name="weekday" value="{{ i }}"><span>{{ letter }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <div class="composer-actions">
+            <button type="submit" class="btn btn-ink" data-submit>
+              <span data-submit-label>Add habit</span>
+              <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-check"></use></svg>
+            </button>
+            <button type="button" class="btn btn-ghost" data-cancel-edit hidden>Cancel</button>
+            <p class="form-hint" data-form-hint>Enter works too.</p>
+          </div>
+        </form>
       </div>
-
-      <form class="composer-form" id="habit-form" method="post" action="{% url 'habits:habit_add' %}">
-        {% csrf_token %}
-        <input type="hidden" name="habit_id" value="" data-form-id>
-
-        <div class="field">
-          <label for="habit-name">Name</label>
-          <input class="neo-input" id="habit-name" name="name" type="text" maxlength="100"
-                 placeholder="Name a small habit…" required autocomplete="off">
-        </div>
-
-        <div class="field">
-          <label for="habit-desc">Note <small>(optional)</small></label>
-          <input class="neo-input" id="habit-desc" name="description" type="text" maxlength="240"
-                 placeholder="What does “done” look like?" autocomplete="off">
-        </div>
-
-        <fieldset class="chips-field">
-          <legend>Icon</legend>
-          <div class="chip-row">
-            {% for e in emoji_choices %}
-            <label class="chip chip-emoji"><input type="radio" name="emoji" value="{{ e }}" {% if e == "✨" %}checked{% endif %}><span>{{ e }}</span></label>
-            {% endfor %}
-          </div>
-        </fieldset>
-
-        <fieldset class="chips-field">
-          <legend>Category</legend>
-          <div class="chip-row">
-            {% for key, label in category_choices %}
-            <label class="chip cat-{{ key }}"><input type="radio" name="category" value="{{ key }}" {% if key == "personal" %}checked{% endif %}><span>{{ label }}</span></label>
-            {% endfor %}
-          </div>
-        </fieldset>
-
-        <fieldset class="chips-field">
-          <legend>Time of day</legend>
-          <div class="chip-row">
-            {% for key, label in time_choices %}
-            <label class="chip"><input type="radio" name="time_of_day" value="{{ key }}" {% if key == "anytime" %}checked{% endif %}><span>{{ label }}</span></label>
-            {% endfor %}
-          </div>
-        </fieldset>
-
-        <fieldset class="chips-field">
-          <legend>Repeat</legend>
-          <div class="chip-row">
-            {% for key, label in freq_choices %}
-            <label class="chip"><input type="radio" name="frequency" value="{{ key }}" data-freq {% if key == "daily" %}checked{% endif %}><span>{{ label }}</span></label>
-            {% endfor %}
-          </div>
-          <div class="chip-row weekday-row" data-weekday-row hidden>
-            {% for i, letter in weekday_choices %}
-            <label class="chip chip-day"><input type="checkbox" name="weekday" value="{{ i }}"><span>{{ letter }}</span></label>
-            {% endfor %}
-          </div>
-        </fieldset>
-
-        <div class="composer-actions">
-          <button type="submit" class="btn btn-ink" data-submit>
-            <span data-submit-label>Add habit</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <button type="button" class="btn btn-ghost" data-cancel-edit hidden>Cancel</button>
-          <p class="form-hint" data-form-hint>Enter works too.</p>
-        </div>
-      </form>
     </section>
   </main>
 
@@ -337,7 +393,7 @@
       <h2>Statistics</h2>
     </div>
     <button type="button" class="icon-btn neo" data-close-panel aria-label="Close statistics">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-x"></use></svg>
     </button>
   </header>
   <div class="stat-slabs dialog-slabs">
@@ -364,16 +420,19 @@
       <h2>Data &amp; backup</h2>
     </div>
     <button type="button" class="icon-btn neo" data-close-panel aria-label="Close data panel">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-x"></use></svg>
     </button>
   </header>
   <p class="muted dialog-copy">Everything lives in your own database — no account, no cloud. Export a JSON copy or restore the demo rhythm anytime.</p>
   <div class="dialog-actions">
     <a class="btn btn-ink" href="{% url 'habits:export' %}" download>
       Export JSON
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-download"></use></svg>
     </a>
-    <button type="button" class="btn btn-danger" data-reseed>Reset demo data</button>
+    <button type="button" class="btn btn-danger" data-reseed>
+      <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-rotate-ccw"></use></svg>
+      Reset demo data
+    </button>
   </div>
 </dialog>
 
@@ -384,7 +443,7 @@
       <h2>Settings</h2>
     </div>
     <button type="button" class="icon-btn neo" data-close-panel aria-label="Close settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-x"></use></svg>
     </button>
   </header>
   <div class="settings-list">
@@ -401,7 +460,7 @@
       <button type="button" class="toggle" role="switch" aria-checked="false" data-setting="sound" aria-label="Toggle sound effects"><i></i></button>
     </div>
     <div class="settings-row">
-      <div><strong>Gentle motion</strong><span>Micro-animations &amp; pops</span></div>
+      <div><strong>Gentle motion</strong><span>Micro-animations &amp; scroll reveals</span></div>
       <button type="button" class="toggle active" role="switch" aria-checked="true" data-setting="motion" aria-label="Toggle animations"><i></i></button>
     </div>
     <div class="settings-row">
@@ -412,6 +471,8 @@
 
 <div class="toast" role="status" aria-live="polite"></div>
 
+<script src="{% static 'habits/vendor/gsap.min.js' %}" defer></script>
+<script src="{% static 'habits/vendor/ScrollTrigger.min.js' %}" defer></script>
 <script src="{% static 'habits/dashboard.js' %}" defer></script>
 </body>
 </html>

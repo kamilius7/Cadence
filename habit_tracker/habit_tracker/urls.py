@@ -1,9 +1,7 @@
 from django.contrib import admin
-from django.urls import path
-
-from habits.views import dashboard
+from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", dashboard, name="dashboard"),
+    path("", include("habits.urls")),
 ]

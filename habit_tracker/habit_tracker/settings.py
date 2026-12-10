@@ -25,7 +25,8 @@ SECRET_KEY = 'django-insecure-@w3iwb9ja)j7nv@*qsgnog&z%f$tlp+2*u9)gl0z&dg*bu5%9j
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# Dev/preview friendly: the dashboard is served behind sandbox preview hosts.
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition

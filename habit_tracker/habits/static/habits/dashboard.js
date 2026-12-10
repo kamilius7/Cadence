@@ -175,10 +175,11 @@
   }
 
   const STATE_LABEL = {
-    done: "✓",
-    "today-done": "✓",
-    rest: "·",
+    done: "done",
+    "today-done": "done",
+    rest: "rest",
   };
+  const CHECK_SVG = `<svg class="ic day-check"><use href="${SPRITE}#i-check"></use></svg>`;
 
   function applyWeek(card, week) {
     week.forEach((day) => {
@@ -187,7 +188,9 @@
       pill.className = `day-pill state-${day.state}`;
       const glyph = pill.querySelector(".day-glyph");
       if (glyph) {
-        glyph.textContent = STATE_LABEL[day.state] ?? day.day_num;
+        if (STATE_LABEL[day.state] === "done") glyph.innerHTML = CHECK_SVG;
+        else if (STATE_LABEL[day.state] === "rest") glyph.textContent = "·";
+        else glyph.textContent = day.day_num;
       }
       pill.disabled = !day.due || day.state === "future";
       pill.setAttribute(
@@ -393,7 +396,7 @@
     formId.value = card.dataset.id;
     $("#habit-name").value = card.dataset.name || "";
     $("#habit-desc").value = card.dataset.desc || "";
-    setRadio("emoji", card.dataset.emoji || "✨");
+    setRadio("icon", card.dataset.icon || "sparkles");
     setRadio("category", card.dataset.category || "personal");
     setRadio("time_of_day", card.dataset.time || "anytime");
     setRadio("frequency", card.dataset.frequency || "daily");

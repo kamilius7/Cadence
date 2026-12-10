@@ -44,6 +44,7 @@
   --violet: #8a78db;
   --amber: #e8a13c;
   --blue: #557ff2;
+  --rose: #d4567e;
 
   /* neumorphic shadow pair — derived from the surface they sit on */
   --neo-dark: rgba(176, 179, 190, 0.55);
@@ -345,6 +346,94 @@ body.nav-open .nav-menu-btn .i-close { display: block; }
   border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .sheet-actions .btn { justify-content: flex-start; width: 100%; }
+
+/* bottom nav — pill bar with dark active pill + raised centre FAB
+   (mobile/tablet only; desktop keeps the top links) */
+.bottom-nav { display: none; }
+
+@media (max-width: 1080px) {
+  body { padding-bottom: 112px; }
+
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 28px;
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+    box-shadow: var(--shadow-card);
+    transition: background 0.35s var(--ease-soft);
+  }
+}
+
+.bottom-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 11px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: none;
+  font: 700 12px/1 var(--font-body);
+  transition: background 0.25s var(--ease-soft), color 0.2s, padding 0.25s var(--ease-soft);
+}
+.bottom-link:hover { color: var(--ink); }
+
+/* labels slide open for the active item only */
+.bottom-link .bl-label {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.3s var(--ease-soft), opacity 0.2s, margin 0.3s var(--ease-soft);
+}
+.bottom-link.active {
+  background: var(--dark);
+  color: var(--on-dark);
+  padding: 11px 16px;
+}
+html[data-theme="dark"] .bottom-link.active {
+  background: #f1f1f4;
+  color: #17171c;
+}
+.bottom-link.active .bl-label {
+  max-width: 96px;
+  opacity: 1;
+  margin-left: 8px;
+}
+
+/* raised centre action */
+.bottom-fab {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--dark);
+  color: var(--on-dark);
+  text-decoration: none;
+  margin-top: -36px;
+  box-shadow: 0 0 0 6px var(--canvas), 0 16px 30px -10px rgba(10, 10, 14, 0.5);
+  transition: transform 0.22s var(--ease-pop), background 0.3s;
+}
+html[data-theme="dark"] .bottom-fab {
+  background: var(--accent-grad);
+  box-shadow: 0 0 0 6px var(--canvas), 0 16px 30px -10px var(--accent-glow);
+}
+.bottom-fab:hover { transform: scale(1.06); }
+.bottom-fab:active { transform: scale(0.94); }
+.bottom-fab .ic { width: 26px; height: 26px; }
 
 .date-block {
   display: flex;
@@ -669,6 +758,14 @@ html[data-theme="dark"] .ring-value { stroke: var(--accent); }
   font: 800 clamp(24px, 2.4vw, 31px)/1.15 var(--font-display);
   letter-spacing: -0.035em;
   margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.name-ic {
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
 }
 .next-meta {
   color: var(--on-dark-muted);
@@ -842,26 +939,36 @@ html[data-theme="dark"] .ring-value { stroke: var(--accent); }
   align-items: center;
   gap: 13px;
 }
-.habit-emoji {
+.habit-icon {
   width: 46px;
   height: 46px;
   border-radius: 15px;
   display: grid;
   place-items: center;
-  font-size: 22px;
   flex-shrink: 0;
   box-shadow: var(--neo-inset-sm);
   background: var(--card-2);
 }
+.habit-icon .ic {
+  width: 22px;
+  height: 22px;
+}
 
-/* category tints on the emoji tile */
-.cat-health .habit-emoji   { background: var(--accent-soft); }
-.cat-mind .habit-emoji     { background: color-mix(in srgb, var(--violet) 14%, var(--card)); }
-.cat-body .habit-emoji     { background: color-mix(in srgb, var(--mint) 15%, var(--card)); }
-.cat-selfcare .habit-emoji { background: color-mix(in srgb, var(--amber) 16%, var(--card)); }
-.cat-home .habit-emoji     { background: color-mix(in srgb, var(--blue) 12%, var(--card)); }
-.cat-work .habit-emoji     { background: var(--card-2); }
-.cat-personal .habit-emoji { background: color-mix(in srgb, var(--ink) 7%, var(--card)); }
+/* category colour: light tinted tile + matching icon stroke */
+.cat-health .habit-icon   { background: var(--accent-soft); }
+.cat-health .habit-icon .ic { color: var(--accent); }
+.cat-mind .habit-icon     { background: color-mix(in srgb, var(--violet) 14%, var(--card)); }
+.cat-mind .habit-icon .ic { color: var(--violet); }
+.cat-body .habit-icon     { background: color-mix(in srgb, var(--mint) 15%, var(--card)); }
+.cat-body .habit-icon .ic { color: var(--mint); }
+.cat-selfcare .habit-icon { background: color-mix(in srgb, var(--amber) 18%, var(--card)); }
+.cat-selfcare .habit-icon .ic { color: var(--amber); }
+.cat-home .habit-icon     { background: color-mix(in srgb, var(--blue) 13%, var(--card)); }
+.cat-home .habit-icon .ic { color: var(--blue); }
+.cat-work .habit-icon     { background: color-mix(in srgb, var(--ink) 8%, var(--card)); }
+.cat-work .habit-icon .ic { color: var(--ink-soft); }
+.cat-personal .habit-icon { background: color-mix(in srgb, var(--rose) 14%, var(--card)); }
+.cat-personal .habit-icon .ic { color: var(--rose); }
 
 .habit-ident {
   min-width: 0;
@@ -973,6 +1080,10 @@ html[data-theme="dark"] .streak-badge { color: var(--accent); }
 .day-pill.state-today-done .day-letter { color: rgba(255, 255, 255, 0.8); }
 .day-pill.state-done .day-glyph,
 .day-pill.state-today-done .day-glyph { font-size: 14px; }
+.day-check {
+  width: 15px;
+  height: 15px;
+}
 
 .day-pill.state-missed {
   background: var(--dark);
@@ -1284,7 +1395,15 @@ html[data-theme="dark"] .day-pill.state-missed { background: var(--dark-2); }
   outline-offset: 3px;
 }
 
-.chip-emoji span { padding: 8px 11px; font-size: 17px; }
+.chip-icon span {
+  padding: 9px;
+  display: grid;
+  place-items: center;
+}
+.chip-icon .ic {
+  width: 19px;
+  height: 19px;
+}
 .chip-day span { padding: 9px 0; width: 40px; text-align: center; }
 
 .weekday-row[hidden] { display: none; }

@@ -2,11 +2,13 @@
 {# One habit card — rendered on the page and returned by the add/update API. #}
 <article class="habit-card cat-{{ hv.category }}{% if hv.done_today %} is-done{% endif %}"
          data-habit-card data-id="{{ hv.id }}" data-category="{{ hv.category }}"
-         data-time="{{ hv.habit.time_of_day }}" data-emoji="{{ hv.emoji }}"
+         data-time="{{ hv.habit.time_of_day }}" data-icon="{{ hv.icon }}"
          data-frequency="{{ hv.habit.frequency }}" data-weekdays="{{ hv.habit.weekdays }}"
          data-name="{{ hv.name }}" data-desc="{{ hv.habit.description }}" tabindex="-1">
   <header class="habit-top">
-    <span class="habit-emoji" aria-hidden="true">{{ hv.emoji }}</span>
+    <span class="habit-icon" aria-hidden="true">
+      <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-{{ hv.icon }}"></use></svg>
+    </span>
     <div class="habit-ident">
       <h3 class="habit-name">{{ hv.name }}</h3>
       <p class="habit-meta">{{ hv.category_label }} · {{ hv.meta }}</p>
@@ -34,7 +36,7 @@
             {% if not day.due or day.state == "future" %}disabled{% endif %}
             aria-label="{{ day.label }} {{ day.day_num }}{% if day.state == 'done' or day.state == 'today-done' %} — completed, tap to undo{% elif day.state == 'rest' %} — rest day{% elif day.state == 'future' %} — upcoming{% else %} — tap to mark done{% endif %}">
       <span class="day-letter">{{ day.label|slice:":1" }}</span>
-      <span class="day-glyph">{% if day.state == "done" or day.state == "today-done" %}✓{% elif day.state == "rest" %}·{% else %}{{ day.day_num }}{% endif %}</span>
+      <span class="day-glyph">{% if day.state == "done" or day.state == "today-done" %}<svg class="ic day-check"><use href="{% static 'habits/icons.svg' %}#i-check"></use></svg>{% elif day.state == "rest" %}·{% else %}{{ day.day_num }}{% endif %}</span>
     </button>
     {% endfor %}
     <button type="button" class="check-btn{% if hv.done_today %} done{% endif %}"

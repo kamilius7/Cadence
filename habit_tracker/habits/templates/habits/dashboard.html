@@ -125,7 +125,7 @@
           {% if next_up.habit.reminder %}{{ next_up.habit.reminder|time:"H:i" }}{% else %}{{ next_up.time_label }}{% endif %}
           <span class="pill-soft" data-today-left>today</span>
         </p>
-        <h2 class="next-name">{{ next_up.emoji }} {{ next_up.name }}</h2>
+        <h2 class="next-name"><svg class="ic ic-lg name-ic"><use href="{% static 'habits/icons.svg' %}#i-{{ next_up.icon }}"></use></svg>{{ next_up.name }}</h2>
         <p class="next-meta">{{ next_up.habit.description|default:next_up.meta }}</p>
         <button type="button" class="btn btn-accent" data-goto-habit="{{ next_up.id }}">
           Mark done <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-check"></use></svg>
@@ -181,7 +181,7 @@
           <svg class="ic ic-sm flame"><use href="{% static 'habits/icons.svg' %}#i-flame"></use></svg>
           Streak at risk
         </p>
-        <h2 class="risk-name">{{ at_risk.emoji }} {{ at_risk.name }}</h2>
+        <h2 class="risk-name"><svg class="ic ic-lg name-ic"><use href="{% static 'habits/icons.svg' %}#i-{{ at_risk.icon }}"></use></svg>{{ at_risk.name }}</h2>
         <p class="risk-meta"><b data-streak-num>{{ at_risk.streak }}</b> day streak · <span data-today-left>today</span> left</p>
         <div class="day-progress" aria-hidden="true"><i data-day-progress></i></div>
         <button type="button" class="btn btn-ghost" data-goto-habit="{{ at_risk.id }}">Keep it alive</button>
@@ -328,8 +328,11 @@
           <fieldset class="chips-field">
             <legend>Icon</legend>
             <div class="chip-row">
-              {% for e in emoji_choices %}
-              <label class="chip chip-emoji"><input type="radio" name="emoji" value="{{ e }}" {% if e == "✨" %}checked{% endif %}><span>{{ e }}</span></label>
+              {% for ic in icon_choices %}
+              <label class="chip chip-icon" title="{{ ic }}">
+                <input type="radio" name="icon" value="{{ ic }}" {% if ic == "sparkles" %}checked{% endif %}>
+                <span><svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-{{ ic }}"></use></svg></span>
+              </label>
               {% endfor %}
             </div>
           </fieldset>
@@ -384,6 +387,29 @@
     <span>Built for the in-between moments.</span>
   </footer>
 </div>
+
+{# ───────────────── bottom nav (mobile / tablet) ───────────────── #}
+<nav class="bottom-nav" aria-label="Quick navigation">
+  <a class="bottom-link" href="#today" data-nav="today">
+    <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-house"></use></svg>
+    <span class="bl-label">Today</span>
+  </a>
+  <a class="bottom-link" href="#habits" data-nav="habits">
+    <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-layout-grid"></use></svg>
+    <span class="bl-label">Habits</span>
+  </a>
+  <a class="bottom-fab" href="#add" data-nav="add" aria-label="New ritual">
+    <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-plus"></use></svg>
+  </a>
+  <a class="bottom-link" href="#momentum" data-nav="momentum">
+    <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-trending-up"></use></svg>
+    <span class="bl-label">Momentum</span>
+  </a>
+  <button class="bottom-link" type="button" data-open-panel="settings-panel">
+    <svg class="ic"><use href="{% static 'habits/icons.svg' %}#i-sliders-horizontal"></use></svg>
+    <span class="bl-label">Settings</span>
+  </button>
+</nav>
 
 {# ───────────────────────── panels ───────────────────────── #}
 <dialog class="neo-dialog" id="stats-panel" aria-label="Statistics">

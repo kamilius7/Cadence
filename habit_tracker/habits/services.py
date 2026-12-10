@@ -9,6 +9,8 @@ from datetime import date, timedelta
 
 from django.utils import timezone
 
+from .icons import normalize_icon
+
 
 # --------------------------------------------------------------------------
 # streaks
@@ -124,7 +126,7 @@ def habit_view(habit, today=None):
         "habit": habit,
         "id": habit.id,
         "name": habit.name,
-        "emoji": habit.emoji or "✨",
+        "icon": normalize_icon(habit.emoji),
         "category": habit.category,
         "category_label": habit.get_category_display(),
         "time_label": habit.get_time_of_day_display(),
@@ -359,7 +361,7 @@ def category_breakdown(habits, today=None):
 DEMO_HABITS = [
     {
         "name": "Morning walk",
-        "emoji": "🌅",
+        "icon": "sunrise",
         "category": "health",
         "time_of_day": "morning",
         "frequency": "daily",
@@ -367,7 +369,7 @@ DEMO_HABITS = [
     },
     {
         "name": "Read 20 min",
-        "emoji": "📖",
+        "icon": "book-open",
         "category": "mind",
         "time_of_day": "evening",
         "frequency": "daily",
@@ -375,7 +377,7 @@ DEMO_HABITS = [
     },
     {
         "name": "Gym",
-        "emoji": "🏋️",
+        "icon": "dumbbell",
         "category": "body",
         "time_of_day": "afternoon",
         "frequency": "custom",
@@ -384,7 +386,7 @@ DEMO_HABITS = [
     },
     {
         "name": "Piano",
-        "emoji": "🎹",
+        "icon": "piano",
         "category": "mind",
         "time_of_day": "afternoon",
         "frequency": "daily",
@@ -392,7 +394,7 @@ DEMO_HABITS = [
     },
     {
         "name": "Night routine",
-        "emoji": "🌙",
+        "icon": "moon",
         "category": "selfcare",
         "time_of_day": "evening",
         "frequency": "daily",
@@ -401,7 +403,7 @@ DEMO_HABITS = [
     },
     {
         "name": "Water 8 glasses",
-        "emoji": "💧",
+        "icon": "droplet",
         "category": "health",
         "time_of_day": "anytime",
         "frequency": "daily",
@@ -409,7 +411,7 @@ DEMO_HABITS = [
     },
     {
         "name": "Tidy up",
-        "emoji": "🧺",
+        "icon": "spray-can",
         "category": "home",
         "time_of_day": "evening",
         "frequency": "weekdays",
@@ -417,7 +419,7 @@ DEMO_HABITS = [
     },
     {
         "name": "Deep work block",
-        "emoji": "🎯",
+        "icon": "target",
         "category": "work",
         "time_of_day": "morning",
         "frequency": "weekdays",
@@ -446,7 +448,7 @@ def seed_demo(today=None):
             reminder = time(int(hour), int(minute))
         habit = Habit.objects.create(
             name=spec["name"],
-            emoji=spec["emoji"],
+            emoji=spec["icon"],
             category=spec["category"],
             time_of_day=spec["time_of_day"],
             frequency=spec["frequency"],

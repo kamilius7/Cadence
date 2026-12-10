@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
 from . import services
+from .icons import HABIT_ICONS, normalize_icon
 from .models import CheckIn, Habit
 
 
@@ -50,7 +51,7 @@ def _build_context():
         "stats": services.lifetime_stats(habits),
         "categories": services.category_breakdown(habits, today),
         "today": today,
-        "emoji_choices": "✨ 🌅 📖 🏋️ 🎹 🌙 💧 🧺 🎯 🚶 🧘 🍳 🎨 ✍️ 🛁 🌿".split(),
+        "icon_choices": HABIT_ICONS,
         "category_choices": Habit.Category.choices,
         "time_choices": Habit.TimeOfDay.choices,
         "freq_choices": Habit.Frequency.choices,
@@ -71,7 +72,9 @@ def dashboard(request):
             )
             habit = Habit(
                 name=name,
-                emoji=request.POST.get("emoji", "✨") or "✨",
+                emoji=normalize_icon(
+                    request.POST.get("icon") or request.POST.get("emoji")
+                ),
                 category=request.POST.get("category", "personal"),
                 time_of_day=request.POST.get("time_of_day", "anytime"),
                 frequency=request.POST.get("frequency", "daily"),
@@ -159,7 +162,7 @@ def api_habit_add(request):
     weekdays = request.POST.get("weekdays", "") or ",".join(request.POST.getlist("weekday"))
     habit = Habit(
         name=name,
-        emoji=request.POST.get("emoji", "✨") or "✨",
+        emoji=normalize_icon(request.POST.get("icon") or request.POST.get("emoji")),
         category=request.POST.get("category", "personal"),
         time_of_day=request.POST.get("time_of_day", "anytime"),
         frequency=request.POST.get("frequency", "daily"),
@@ -189,7 +192,9 @@ def api_habit_update(request, habit_id):
     name = request.POST.get("name", "").strip()
     if name:
         habit.name = name
-    habit.emoji = request.POST.get("emoji", habit.emoji) or habit.emoji
+    habit.emoji = normalize_icon(
+        request.POST.get("icon") or request.POST.get("emoji") or habit.emoji
+    )
     habit.category = request.POST.get("category", habit.category)
     habit.time_of_day = request.POST.get("time_of_day", habit.time_of_day)
     habit.frequency = request.POST.get("frequency", habit.frequency)

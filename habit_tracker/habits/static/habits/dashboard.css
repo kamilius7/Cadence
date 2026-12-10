@@ -654,7 +654,7 @@ html[data-theme="dark"] .ring-value { stroke: var(--accent); }
 
 .habit-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -722,7 +722,10 @@ html[data-theme="dark"] .ring-value { stroke: var(--accent); }
 .cat-work .habit-emoji     { background: var(--card-2); }
 .cat-personal .habit-emoji { background: color-mix(in srgb, var(--ink) 7%, var(--card)); }
 
-.habit-ident { min-width: 0; }
+.habit-ident {
+  min-width: 0;
+  flex: 1 1 auto;
+}
 .habit-name {
   font: 700 17px/1.25 var(--font-display);
   letter-spacing: -0.025em;
@@ -1325,12 +1328,12 @@ body.reduce-motion *::after {
 @media (max-width: 860px) {
   .app { padding: 20px 20px 16px; }
   .composer { grid-template-columns: 1fr; gap: 24px; padding: 26px 22px; }
-  .habit-grid { grid-template-columns: 1fr; }
+  .habit-grid { grid-template-columns: minmax(0, 1fr); }
   .date-block { display: none; }
   .hero-chips { margin-left: 0; flex-wrap: wrap; }
   .hero-bottom { flex-wrap: wrap; }
   .section-head { align-items: flex-start; flex-direction: column; }
-  .filter-cluster { justify-content: flex-start; }
+  .filter-cluster { justify-content: flex-start; width: 100%; }
   .seg { max-width: 100%; overflow-x: auto; }
 }
 
